@@ -14,7 +14,6 @@
     </select>
     <script src="js/jquery-3.7.1.js"></script>
     <ul id="listaalumnos"></ul>
-    <div id="alumnos"></div>
     <script>
         let url = "https://apiejemplos.azurewebsites.net/";
         $(document).ready(function () {
@@ -35,16 +34,17 @@
                     let html = "";
                     $.each(data, function (index, alumno) {
                         if (alumno.idCurso == alumnos) {
-                            html += "<li>" + alumno.nombre + " " + alumno.apellidos + "<button class='detalles' data-id='" + alumno.idAlumno + "'>Detalles</button></li>";
+                            html += "<li>" + alumno.nombre + " " + alumno.apellidos + "<button class='detalles' data-id='" + alumno.idAlumno + "'>Detalles</button>";
+                            html += "<div id='detalles-" + alumno.idAlumno + "'></div></li>";
                         }
                     })
                     $("#listaalumnos").html(html);
                 },
             })
-            //evento click boton eliminar
+            //evento click boton detalles
             $(document).on("click", ".detalles", function () {
-                let idAlumno = $(this).data("idAlumno");
-                loadDettales(idAlumno);
+                let idAlumno = $(this).data("id");
+                loadDetalles(idAlumno);
             });
         }
 
@@ -63,19 +63,19 @@
                 },
             })
         }
-        function loadDettales(idAlumno) {
+        function loadDetalles(idAlumno) {
             let request = "api/Alumnos/FindAlumno/" + idAlumno;
             $.ajax({
                 url: url + request,
                 type: "GET",
-                success: function () {
-                    $.each(data, function (index, alumno) {
-                        html += "<h1>" + alumno.nombre + "</h1>";
-                    })
-                    $("#alumnos").html(html);
-                },
+                success: function (data) {
+                    let html = "";
+                    html += "<h1>" + data.nombre + " " + data.apellidos + "</h1>";
+                    html += "<h1>ID Curso: " + data.idCurso + "</h1>";
+                    html += "<img src='" + data.imagen + "' />";
+                    $("#detalles-" + idAlumno).html(html);
+                }
             });
-
         }
     </script>
 </body>
